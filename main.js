@@ -41,16 +41,16 @@ app.use(express.urlencoded({ extended: true }));
 
 function validateUser(req, res, next) {
 
-  const { name, age } = req.body;
+  const { name, password } = req.body;
   if (!name || name.length <= 3) {
     return res.status(400).json({
       message: "Ім'я повинно бути більше 3 символів"
     });
   }
 
-  if (age < 0) {
+  if (password < 0) {
     return res.status(400).json({
-      message: "Вік не може бути менше 0"
+      message: "Пароль не може бути менше 0"
     });
   }
   next();
@@ -84,9 +84,13 @@ app.post("/users", validateUser, (req, res) => {
 
   const users = getUsers();
   const { name, email, password} = req.body;
-  const newUser = {
+  const maxId = users.length
 
-    id: users.length + 1,
+    ? Math.max(...users.map(user => user.id))
+    : 0;
+
+  const newUser = {
+    id: maxId + 1,
     name,
     email,
     password
